@@ -1,0 +1,1690 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EventVAD Seminar — 박천웅</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+<style>
+:root {
+  --navy: #0b1736;
+  --navy-2: #132552;
+  --ink: #17213a;
+  --muted: #5c6882;
+  --paper: #f6f8fc;
+  --white: #ffffff;
+  --teal: #18a7a0;
+  --teal-soft: #e5f7f5;
+  --orange: #ff8a3d;
+  --orange-soft: #fff0e5;
+  --blue: #3f6fde;
+  --blue-soft: #eaf0ff;
+  --red: #d94b5b;
+  --green: #2c9a67;
+  --line: #dbe1ed;
+  --shadow: 0 28px 80px rgba(2, 12, 35, 0.28);
+  --deck-scale: 1;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(63, 111, 222, 0.20), transparent 34%),
+    radial-gradient(circle at 85% 80%, rgba(24, 167, 160, 0.16), transparent 32%),
+    #071126;
+  color: var(--ink);
+  font-family: "Noto Sans KR", Arial, sans-serif;
+  word-break: keep-all;
+}
+button {
+  font: inherit;
+}
+.viewport {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+#deck {
+  position: relative;
+  width: 1280px;
+  height: 720px;
+  transform: scale(var(--deck-scale));
+  transform-origin: center center;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+.slide {
+  position: absolute;
+  inset: 0;
+  display: none;
+  width: 1280px;
+  height: 720px;
+  overflow: hidden;
+  background:
+    linear-gradient(135deg, rgba(63, 111, 222, 0.04), transparent 36%),
+    var(--paper);
+}
+.slide.active {
+  display: flex;
+  flex-direction: column;
+}
+.slide::after {
+  content: "";
+  position: absolute;
+  right: -115px;
+  bottom: -150px;
+  width: 360px;
+  height: 360px;
+  border-radius: 50%;
+  border: 56px solid rgba(24, 167, 160, 0.055);
+  pointer-events: none;
+}
+.title-slide {
+  color: var(--white);
+  background:
+    linear-gradient(115deg, rgba(11, 23, 54, 0.98), rgba(19, 37, 82, 0.94)),
+    var(--navy);
+}
+.title-slide::before {
+  content: "";
+  position: absolute;
+  top: -190px;
+  right: -90px;
+  width: 620px;
+  height: 620px;
+  border-radius: 50%;
+  border: 92px solid rgba(24, 167, 160, 0.18);
+}
+.title-slide::after {
+  right: 110px;
+  bottom: -230px;
+  width: 500px;
+  height: 500px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.slide-header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  height: 112px;
+  min-height: 112px;
+  flex: 0 0 112px;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 32px 54px 14px;
+}
+.eyebrow {
+  margin-bottom: 4px;
+  color: var(--teal);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+.slide-title {
+  margin: 0;
+  color: var(--navy);
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+.slide-kicker {
+  max-width: 360px;
+  padding-top: 8px;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: right;
+}
+.slide-body {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  justify-content: center;
+  padding: 6px 54px 42px;
+}
+.slide-body > * {
+  flex-shrink: 0;
+}
+.slide-footer {
+  position: absolute;
+  z-index: 3;
+  right: 34px;
+  bottom: 18px;
+  left: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #758099;
+  font-size: 12px;
+  font-weight: 600;
+}
+.slide-footer::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--line), transparent);
+}
+.slide-no {
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 800;
+}
+.card {
+  border: 1px solid rgba(206, 215, 231, 0.86);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 10px 28px rgba(22, 39, 78, 0.07);
+}
+.card-dark {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 18px;
+  color: var(--white);
+  background: linear-gradient(145deg, var(--navy), var(--navy-2));
+  box-shadow: 0 14px 34px rgba(11, 23, 54, 0.20);
+}
+.card-pad {
+  padding: 24px 26px;
+}
+.accent-top {
+  position: relative;
+  overflow: hidden;
+}
+.accent-top::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 5px;
+  background: linear-gradient(90deg, var(--teal), var(--blue));
+}
+.icon-box {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  flex: 0 0 46px;
+  border-radius: 13px;
+  color: var(--teal);
+  background: var(--teal-soft);
+  font-size: 20px;
+}
+.icon-box.orange {
+  color: var(--orange);
+  background: var(--orange-soft);
+}
+.icon-box.blue {
+  color: var(--blue);
+  background: var(--blue-soft);
+}
+.metric {
+  color: var(--navy);
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.metric small {
+  font-size: 17px;
+  letter-spacing: 0;
+}
+.muted {
+  color: var(--muted);
+}
+.teal {
+  color: var(--teal);
+}
+.orange {
+  color: var(--orange);
+}
+.red {
+  color: var(--red);
+}
+.strong {
+  color: var(--navy);
+  font-weight: 800;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  color: #0b6763;
+  background: var(--teal-soft);
+  font-size: 13px;
+  font-weight: 700;
+}
+.pill.orange {
+  color: #a64f16;
+  background: var(--orange-soft);
+}
+.pill.blue {
+  color: #2e55ae;
+  background: var(--blue-soft);
+}
+.list-clean {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.list-clean li {
+  position: relative;
+  margin: 10px 0;
+  padding-left: 21px;
+  color: #34415e;
+  font-size: 18px;
+  line-height: 1.55;
+}
+.list-clean li::before {
+  content: "";
+  position: absolute;
+  top: 0.72em;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--teal);
+}
+.small-list li {
+  margin: 7px 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.figure-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 12px 30px rgba(21, 42, 90, 0.08);
+}
+.figure-frame img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.figure-tall {
+  height: 455px;
+}
+.figure-xl {
+  height: 485px;
+}
+.caption {
+  margin-top: 8px;
+  color: #6b7690;
+  font-size: 11px;
+  line-height: 1.35;
+  text-align: center;
+}
+.equation {
+  display: flex;
+  min-height: 82px;
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+  border: 1px solid #dce3f0;
+  border-radius: 14px;
+  background: #fff;
+}
+.equation img {
+  display: block;
+  max-width: 100%;
+  max-height: 68px;
+  object-fit: contain;
+}
+.eq-wide img {
+  max-height: 76px;
+}
+.step-number {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  flex: 0 0 32px;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--navy);
+  font-size: 14px;
+  font-weight: 800;
+}
+.arrow {
+  display: grid;
+  place-items: center;
+  color: #9ba7bd;
+  font-size: 24px;
+}
+.callout {
+  border-left: 5px solid var(--teal);
+  border-radius: 0 14px 14px 0;
+  background: linear-gradient(90deg, var(--teal-soft), rgba(229, 247, 245, 0.2));
+  color: #21424d;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.callout.orange-callout {
+  border-left-color: var(--orange);
+  background: linear-gradient(90deg, var(--orange-soft), rgba(255, 240, 229, 0.18));
+  color: #694225;
+}
+.mini-label {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.source-note {
+  color: #8a94a8;
+  font-size: 11px;
+  line-height: 1.35;
+}
+.comparison-row {
+  display: grid;
+  grid-template-columns: 1fr 78px 1fr;
+  align-items: center;
+  gap: 14px;
+}
+.flow-step {
+  height: 116px;
+  padding: 17px 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+}
+.flow-step h3 {
+  margin: 8px 0 3px;
+  color: var(--navy);
+  font-size: 16px;
+  font-weight: 800;
+}
+.flow-step p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.overview-step-grid {
+  grid-template-rows: repeat(2, 180px);
+  align-content: center;
+}
+.overview-step-grid .flow-step {
+  display: flex;
+  height: 180px;
+  flex-direction: column;
+  justify-content: center;
+  padding: 20px;
+}
+.toc-item {
+  position: relative;
+  min-height: 150px;
+  padding: 23px 24px 20px;
+  overflow: hidden;
+}
+.toc-item::after {
+  content: attr(data-index);
+  position: absolute;
+  right: 13px;
+  bottom: -20px;
+  color: rgba(63, 111, 222, 0.075);
+  font-size: 92px;
+  font-weight: 800;
+  line-height: 1;
+}
+.toc-item h3 {
+  position: relative;
+  z-index: 1;
+  margin: 14px 0 5px;
+  color: var(--navy);
+  font-size: 20px;
+  font-weight: 800;
+}
+.toc-item p {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.task-box {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  align-items: center;
+  gap: 24px;
+  min-height: 138px;
+  padding: 23px 26px;
+}
+.task-symbol {
+  color: var(--navy);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 31px;
+  font-style: italic;
+  font-weight: 700;
+  text-align: center;
+}
+.failure-card {
+  min-height: 172px;
+  padding: 20px 21px;
+}
+.failure-card h3 {
+  margin: 12px 0 7px;
+  color: var(--navy);
+  font-size: 17px;
+  font-weight: 800;
+}
+.failure-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.native-pipeline {
+  display: grid;
+  grid-template-columns: 1fr 64px 1fr;
+  align-items: stretch;
+  gap: 20px;
+}
+.pipeline-panel {
+  min-height: 355px;
+  padding: 24px 26px;
+}
+.pipeline-panel h3 {
+  margin: 0;
+  color: var(--navy);
+  font-size: 21px;
+  font-weight: 800;
+}
+.card-dark.pipeline-panel h3 {
+  color: var(--white);
+}
+.pipeline-chain {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 26px;
+}
+.pipeline-node {
+  display: grid;
+  min-width: 86px;
+  min-height: 72px;
+  place-items: center;
+  padding: 10px;
+  border: 1px solid #d8e0ef;
+  border-radius: 13px;
+  color: var(--navy);
+  background: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.35;
+  text-align: center;
+}
+.pipeline-node.bad {
+  border-color: #ffd5c0;
+  background: var(--orange-soft);
+}
+.pipeline-node.good {
+  border-color: #bfe6e2;
+  background: var(--teal-soft);
+}
+.pipeline-arrow {
+  color: #9ca8bd;
+  font-size: 19px;
+}
+.timeline-demo {
+  display: grid;
+  grid-template-columns: 2.3fr 0.7fr 2fr;
+  height: 36px;
+  margin-top: 22px;
+  overflow: hidden;
+  border-radius: 9px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  text-align: center;
+}
+.timeline-demo span {
+  display: grid;
+  place-items: center;
+}
+.figure-row-crop {
+  position: relative;
+  height: 300px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 12px 30px rgba(21, 42, 90, 0.08);
+}
+.figure-row-crop img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+}
+.figure-row-crop.bottom-row img {
+  transform: translateY(-50%);
+}
+.prompt-box {
+  overflow: hidden;
+  border: 1px solid #d5ddec;
+  border-radius: 18px;
+  background: #fff;
+}
+.prompt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 18px;
+  color: #fff;
+  background: var(--navy);
+  font-size: 13px;
+  font-weight: 700;
+}
+.prompt-body {
+  padding: 17px 19px;
+  color: #35425e;
+  font-size: 16px;
+  line-height: 1.55;
+}
+.prompt-answer {
+  margin-top: 12px;
+  padding: 13px 15px;
+  border-radius: 12px;
+  background: var(--teal-soft);
+  color: #1f5957;
+}
+.dataset-card {
+  height: 196px;
+  padding: 22px 24px;
+}
+.dataset-card h3 {
+  margin: 13px 0 5px;
+  color: var(--navy);
+  font-size: 22px;
+  font-weight: 800;
+}
+.dataset-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.result-highlight {
+  min-width: 225px;
+  padding: 20px 22px;
+  border-radius: 18px;
+  color: #fff;
+  background: linear-gradient(145deg, var(--navy), #1b3776);
+}
+.result-highlight .metric {
+  color: #fff;
+}
+.result-highlight .delta {
+  margin-top: 8px;
+  color: #93e4de;
+  font-size: 17px;
+  font-weight: 800;
+}
+.legend-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #4c5872;
+  font-size: 12px;
+  font-weight: 700;
+}
+.legend-line {
+  width: 24px;
+  height: 4px;
+  border-radius: 4px;
+}
+.crit-card {
+  height: 152px;
+  padding: 19px 20px;
+}
+.crit-card h3 {
+  margin: 0 0 8px;
+  color: var(--navy);
+  font-size: 17px;
+  font-weight: 800;
+}
+.crit-card p {
+  margin: 0;
+  color: #4f5b75;
+  font-size: 14px;
+  line-height: 1.48;
+}
+#controls {
+  position: fixed;
+  z-index: 20;
+  right: 20px;
+  bottom: 10px;
+  left: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #dbe5ff;
+}
+#controls button {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(10, 24, 54, 0.88);
+  cursor: pointer;
+}
+#controls button:hover {
+  background: var(--blue);
+}
+#slide-counter {
+  min-width: 68px;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+#progress-track {
+  position: fixed;
+  z-index: 21;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.12);
+}
+#progress-bar {
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, var(--teal), var(--blue));
+  transition: width 180ms ease;
+}
+@media print {
+  @page {
+    size: 13.333in 7.5in;
+    margin: 0;
+  }
+  html,
+  body {
+    overflow: visible;
+    background: #fff;
+  }
+  .viewport {
+    position: static;
+    display: block;
+    padding: 0;
+  }
+  #deck {
+    width: 1280px;
+    height: auto;
+    transform: none !important;
+    box-shadow: none;
+  }
+  .slide,
+  .slide.active {
+    position: relative;
+    display: flex;
+    width: 1280px;
+    height: 720px;
+    break-after: page;
+    page-break-after: always;
+  }
+  #controls,
+  #progress-track {
+    display: none;
+  }
+}
+</style>
+</head>
+<body>
+<main class="viewport" aria-label="EventVAD 세미나 슬라이드">
+<div id="deck">
+<section class="slide title-slide active" data-title="Title">
+  <div class="relative z-10 flex h-full flex-col px-20 py-16">
+    <div class="flex items-center justify-between">
+      <span class="pill" style="background:rgba(24,167,160,.18);color:#8be4dd;"><i class="fa-solid fa-film"></i> ACM Multimedia 2025</span>
+      <span class="text-sm font-semibold tracking-widest text-blue-100">VIDEO ANOMALY DETECTION</span>
+    </div>
+    <div class="mt-28 max-w-5xl">
+      <div class="mb-5 h-1 w-24 rounded-full bg-teal-400"></div>
+      <h1 class="m-0 text-6xl font-extrabold leading-tight tracking-tight text-white">EventVAD</h1>
+      <p class="mt-3 text-4xl font-semibold leading-snug text-blue-100">Training-Free Event-Aware<br>Video Anomaly Detection</p>
+      <p class="mt-6 max-w-3xl text-xl leading-relaxed text-blue-200">이벤트 경계를 먼저 찾으면, 더 작은 MLLM도 긴 영상의 이상 구간을 더 정확하게 이해할 수 있는가?</p>
+    </div>
+    <div class="mt-auto grid grid-cols-3 gap-6 border-t border-white border-opacity-20 pt-6">
+      <div>
+        <div class="text-xs font-bold tracking-widest text-teal-300">PRESENTER</div>
+        <div class="mt-1 text-xl font-bold">박천웅</div>
+      </div>
+      <div>
+        <div class="text-xs font-bold tracking-widest text-teal-300">AFFILIATION</div>
+        <div class="mt-1 text-xl font-bold">IRV_Lab</div>
+      </div>
+      <div>
+        <div class="text-xs font-bold tracking-widest text-teal-300">DATE</div>
+        <div class="mt-1 text-xl font-bold">2026. 07. 29.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="목차">
+  <header class="slide-header">
+    <div>
+      <div class="eyebrow">Seminar Roadmap</div>
+      <h2 class="slide-title">발표 구성</h2>
+    </div>
+    <div class="slide-kicker">Problem → Method → Evidence<br>→ Critical Review</div>
+  </header>
+  <div class="slide-body">
+    <div class="grid grid-cols-4 gap-5">
+      <div class="card toc-item accent-top" data-index="01">
+        <div class="icon-box blue"><i class="fa-solid fa-circle-question"></i></div>
+        <h3>문제 정의</h3>
+        <p>긴 영상의 희소한 이상과 MLLM 입력 단위가 왜 충돌하는가</p>
+      </div>
+      <div class="card toc-item accent-top" data-index="02">
+        <div class="icon-box"><i class="fa-solid fa-diagram-project"></i></div>
+        <h3>EventVAD 방법</h3>
+        <p>동적 그래프, Graph Attention, 통계 경계, 이벤트 점수화</p>
+      </div>
+      <div class="card toc-item accent-top" data-index="03">
+        <div class="icon-box orange"><i class="fa-solid fa-chart-column"></i></div>
+        <h3>실험과 분석</h3>
+        <p>주요 성능, 시각화, 정성 사례, 구성요소 ablation</p>
+      </div>
+      <div class="card toc-item accent-top" data-index="04">
+        <div class="icon-box blue"><i class="fa-solid fa-scale-balanced"></i></div>
+        <h3>비판적 검토</h3>
+        <p>효율성 근거, 주장과 표의 충돌, 재현성과 남은 한계</p>
+      </div>
+    </div>
+    <div class="card-dark mt-7 flex items-center justify-between px-8 py-6">
+      <div>
+        <div class="text-sm font-bold tracking-widest text-teal-300">GUIDING QUESTION</div>
+        <div class="mt-2 text-2xl font-extrabold">왜 “프레임”이나 “고정 길이 클립”이 아니라 “이벤트”여야 하는가?</div>
+      </div>
+      <i class="fa-solid fa-arrow-right-long text-4xl text-teal-300"></i>
+    </div>
+  </div>
+  <footer class="slide-footer"><span>EventVAD · Seminar Roadmap</span><span class="slide-no">02</span></footer>
+</section>
+
+<section class="slide" data-title="논문의 문제 정의">
+  <header class="slide-header">
+    <div>
+      <div class="eyebrow">01 · Problem Definition</div>
+      <h2 class="slide-title">Training-Free 프레임 수준 이상 위치 추정</h2>
+    </div>
+    <div class="slide-kicker">Video-level classification이 아니라<br>frame-level temporal localization</div>
+  </header>
+  <div class="slide-body">
+    <div class="card task-box accent-top">
+      <div class="task-symbol">V = {I<sub>t</sub>}<sup>T</sup><sub>t=1</sub></div>
+      <div>
+        <div class="mini-label">Given a long, untrimmed video</div>
+        <div class="mt-2 text-xl font-extrabold text-blue-950">각 프레임 I<sub>t</sub>가 이상인지 나타내는 점수 a<sub>t</sub>를 출력</div>
+        <div class="mt-2 text-sm leading-relaxed muted">추가적인 in-domain 학습 없이, 보지 못한 이상 유형에도 적용하면서 시작·종료 시점을 놓치지 않아야 한다.</div>
+      </div>
+    </div>
+    <div class="grid grid-cols-3 gap-5">
+      <div class="card failure-card mt-5">
+        <div class="icon-box orange"><i class="fa-solid fa-magnifying-glass"></i></div>
+        <h3>이상은 짧고 희소하다</h3>
+        <p>수천 프레임 중 일부 구간, 때로는 화면의 작은 영역에만 나타나므로 영상 전체 판단에서는 신호가 희석된다.</p>
+      </div>
+      <div class="card failure-card mt-5">
+        <div class="icon-box blue"><i class="fa-solid fa-clock"></i></div>
+        <h3>이상은 시간 문맥으로 결정된다</h3>
+        <p>한 프레임만 보면 정상인 행동도 전후 순서와 지속 시간을 함께 보면 폭력·절도·사고가 될 수 있다.</p>
+      </div>
+      <div class="card failure-card mt-5">
+        <div class="icon-box"><i class="fa-solid fa-earth-americas"></i></div>
+        <h3>현장마다 이상이 달라진다</h3>
+        <p>장소와 상황이 바뀔 때마다 프레임 라벨을 다시 만들고 모델을 재학습하는 방식은 확장성과 일반화에 한계가 있다.</p>
+      </div>
+    </div>
+  </div>
+  <footer class="slide-footer"><span>Problem setting in Section 3 · V={Iₜ}, aₜ∈{0,1}</span><span class="slide-no">03</span></footer>
+</section>
+
+<section class="slide" data-title="왜 기존 MLLM 입력이 실패하는가">
+  <header class="slide-header">
+    <div>
+      <div class="eyebrow">02 · Root Cause</div>
+      <h2 class="slide-title">MLLM의 시간 단위 불일치</h2>
+    </div>
+    <div class="slide-kicker">World knowledge is available.<br>Temporal units are not.</div>
+  </header>
+  <div class="slide-body">
+    <div class="grid grid-cols-3 gap-5">
+      <div class="card failure-card accent-top">
+        <div class="flex items-center justify-between"><div class="icon-box orange"><i class="fa-regular fa-image"></i></div><span class="pill orange">Frame-wise</span></div>
+        <h3>한 프레임씩 보면 문맥이 사라진다</h3>
+        <p>전후 행동을 보지 못해 같은 사건 안에서도 캡션과 이상 점수가 흔들리고, 순간적인 오탐이 누적된다.</p>
+      </div>
+      <div class="card failure-card accent-top">
+        <div class="flex items-center justify-between"><div class="icon-box blue"><i class="fa-solid fa-film"></i></div><span class="pill blue">Whole video</span></div>
+        <h3>전체를 보면 작은 이상이 묻힌다</h3>
+        <p>긴 정상 구간과 반복 프레임이 입력을 차지하면서 짧고 국소적인 이상 행동의 의미가 희석된다.</p>
+      </div>
+      <div class="card failure-card accent-top">
+        <div class="flex items-center justify-between"><div class="icon-box"><i class="fa-solid fa-scissors"></i></div><span class="pill">Fixed clip</span></div>
+        <h3>고정 길이는 항상 절충이다</h3>
+        <p>짧으면 사건 문맥이 끊기고, 길면 미세한 변화가 약해진다. 실제 사건 길이는 영상마다 다르다.</p>
+      </div>
+    </div>
+    <div class="card-dark mt-6 px-7 py-5">
+      <div class="grid grid-cols-12 items-center gap-7">
+        <div class="col-span-4">
+          <div class="text-sm font-bold tracking-widest text-teal-300">THE MISSING VARIABLE</div>
+          <div class="mt-2 text-2xl font-extrabold">이벤트 경계 b<sub>k</sub></div>
+          <div class="mt-2 text-sm leading-relaxed text-blue-100">MLLM이 이해할 수 있는 시간 단위를 누가, 어떻게 정할 것인가?</div>
+        </div>
+        <div class="col-span-8">
+          <div class="timeline-demo">
+            <span style="background:#365d9e;">Normal context</span>
+            <span style="background:#db5864;">Sparse anomaly</span>
+            <span style="background:#365d9e;">Normal context</span>
+          </div>
+          <div class="mt-3 flex justify-between text-xs font-semibold text-blue-200"><span>0</span><span>프레임별 판단은 흔들림</span><span>전체 판단은 희석</span><span>T</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="slide-footer"><span>Granularity mismatch · frame vs. video vs. event</span><span class="slide-no">04</span></footer>
+</section>
+
+<section class="slide" data-title="기존 방식과 EventVAD">
+  <header class="slide-header">
+    <div>
+      <div class="eyebrow">03 · Design Thesis</div>
+      <h2 class="slide-title">이벤트 단위 이상 탐지</h2>
+    </div>
+    <div class="slide-kicker">Figure 1을 가독성을 위해 재도식화<br>Adaptive event units, no VAD training</div>
+  </header>
+  <div class="slide-body">
+    <div class="native-pipeline">
+      <div class="card pipeline-panel">
+        <div class="flex items-center justify-between">
+          <h3><i class="fa-solid fa-xmark mr-2 orange"></i>기존: 프레임별 독립 판단</h3>
+          <span class="pill orange">Fixed unit</span>
+        </div>
+        <div class="pipeline-chain">
+          <div class="pipeline-node"><i class="fa-regular fa-images mb-1 text-xl"></i>Frames</div>
+          <i class="fa-solid fa-arrow-right pipeline-arrow"></i>
+          <div class="pipeline-node bad">Captioner<br>× N</div>
+          <i class="fa-solid fa-arrow-right pipeline-arrow"></i>
+          <div class="pipeline-node bad">MLLM<br>Scoring</div>
+        </div>
+        <div class="timeline-demo">
+          <span style="background:#7384a5;">0.1 · normal</span>
+          <span style="background:#db5864;">0.8?</span>
+          <span style="background:#7384a5;">0.2 · normal</span>
+        </div>
+        <ul class="list-clean small-list mt-4">
+          <li>시간 문맥 없이 캡션과 점수가 프레임마다 흔들림</li>
+          <li>반복적인 caption–scoring 단계에서 오류와 비용 누적</li>
+        </ul>
+      </div>
+      <div class="arrow">
+        <div class="text-center">
+          <i class="fa-solid fa-arrow-right-long text-3xl teal"></i>
+          <div class="mt-2 text-xs font-extrabold teal">REFRAME</div>
+        </div>
+      </div>
+      <div class="card-dark pipeline-panel">
+        <div class="flex items-center justify-between">
+          <h3 class="text-white"><i class="fa-solid fa-check mr-2 text-teal-300"></i>EventVAD: 사건별 판단</h3>
+          <span class="pill" style="background:rgba(24,167,160,.18);color:#8be4dd;">Adaptive unit</span>
+        </div>
+        <div class="pipeline-chain">
+          <div class="pipeline-node good">CLIP<br>+ RAFT</div>
+          <i class="fa-solid fa-arrow-right pipeline-arrow"></i>
+          <div class="pipeline-node good">Graph<br>Boundary</div>
+          <i class="fa-solid fa-arrow-right pipeline-arrow"></i>
+          <div class="pipeline-node good">MLLM<br>Event Score</div>
+        </div>
+        <div class="timeline-demo">
+          <span style="background:#2c7774;">Event 1 · normal</span>
+          <span style="background:#db5864;">Event 2 · anomaly</span>
+          <span style="background:#2c7774;">Event 3 · normal</span>
+        </div>
+        <ul class="list-clean small-list mt-4">
+          <li style="color:#dbe8ff;">사건 내부 문맥은 유지하고 전환 경계는 분리</li>
+          <li style="color:#dbe8ff;">이벤트 설명 후 점수화해 판단 근거를 정리</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout mt-5 px-6 py-4 text-base"><span class="strong">논문이 풀고 싶은 것:</span> 이상 종류를 새로 학습하는 대신, 사전학습 특징으로 MLLM이 판단하기 좋은 시간 단위를 자동 구성한다.</div>
+  </div>
+  <footer class="slide-footer"><span>Redrawn from Figure 1 · Previous vs. event-aware training-free VAD</span><span class="slide-no">05</span></footer>
+</section>
+
+<section class="slide" data-title="전체 파이프라인">
+  <header class="slide-header">
+    <div>
+      <div class="eyebrow">04 · Method Overview</div>
+      <h2 class="slide-title">EventVAD 전체 구조</h2>
+    </div>
+    <div class="slide-kicker">입력 영상 → 동적 그래프 → 경계 검출<br>→ 이벤트 단위 MLLM 점수</div>
+  </header>
+  <div class="slide-body">
+    <div class="grid grid-cols-12 gap-7">
+      <div class="col-span-8">
+        <div class="figure-frame figure-tall p-2">
+          <img src="src/fig2.png" alt="EventVAD 전체 파이프라인과 Graph Attention 모듈">
+        </div>
+        <div class="caption">Figure 2. Overall pipeline and graph attention module · Shao et al., 2025</div>
+      </div>
+      <div class="overview-step-grid col-span-4 grid grid-cols-2 gap-4">
+        <div class="flow-step">
+          <span class="step-number">1</span>
+          <h3>Dynamic Graph</h3>
+          <p>RGB 의미 + optical flow 움직임</p>
+        </div>
+        <div class="flow-step">
+          <span class="step-number">2</span>
+          <h3>Graph Attention</h3>
+          <p>국소 일관성 강화, 원거리 오연결 억제</p>
+        </div>
+        <div class="flow-step">
+          <span class="step-number">3</span>
+          <h3>Boundary</h3>
+          <p>평활화·비율·MAD로 사건 전환 검출</p>
+        </div>
+        <div class="flow-step">
+          <span class="step-number">4</span>
+          <h3>MLLM Scoring</h3>
+          <p>설명 후 점수화하는 계층적 프롬프트</p>
+        </div>
+      </div>
+    </div>
+    <div class="callout mt-4 px-5 py-3 text-base">핵심 인터페이스는 프레임 특징 자체가 아니라, <span class="strong">경계로 구획된 이벤트</span>이다.</div>
+  </div>
+  <footer class="slide-footer"><span>Source: Figure 2 in EventVAD</span><span class="slide-no">04</span></footer>
+</section>
+
+<section class="slide" data-title="노드 특징 구성">
+  <header class="slide-header">
+    <div>
+      <div class="eyebrow">05 · Dynamic Graph</div>
+      <h2 class="slide-title">의미–움직임 특징 융합</h2>
+    </div>
+    <div class="slide-kicker">Semantic 512D + Motion 128D<br>= Fused node 640D</div>
+  </header>
+  <div class="slide-body">
+    <div class="comparison-row">
+      <div class="card card-pad h-80">
+        <div class="flex items-center gap-3">
+          <div class="icon-box blue"><i class="fa-regular fa-image"></i></div>
+          <div>
+            <div class="mini-label">Semantic branch</div>
+            <h3 class="text-xl font-extrabold text-blue-950">CLIP ViT-B/16</h3>
+          </div>
+        </div>
+        <div class="equation mt-5"><img src="src/eq1.png" alt="Equation 1 CLIP feature normalization"></div>
+        <p class="mt-4 text-sm leading-relaxed muted">512차원 의미 임베딩을 L2 정규화해 프레임 간 의미 변화가 비교 가능한 크기로 드러나게 한다.</p>
+      </div>
+      <div class="arrow"><i class="fa-solid fa-plus"></i></div>
+      <div class="card card-pad h-80">
+        <div class="flex items-center gap-3">
+          <div class="icon-box orange"><i class="fa-solid fa-person-running"></i></div>
+          <div>
+            <div class="mini-label">Motion branch</div>
+            <h3 class="text-xl font-extrabold text-blue-950">RAFT Optical Flow</h3>
+          </div>
+        </div>
+        <div class="equation mt-5"><img src="src/eq2.png" alt="Equation 2 optical flow feature projection"></div>
+        <p class="mt-4 text-sm leading-relaxed muted">인접 프레임의 optical flow 통계를 투영해 128차원 움직임 특징으로 압축한다.</p>
+      </div>
+    </div>
+    <div class="card mt-5 flex items-center gap-6 px-7 py-4">
+      <span class="pill blue">Fusion</span>
+      <div class="equation w-72 py-2"><img src="src/eq3.png" alt="Equation 3 semantic motion fusion"></div>
+      <p class="flex-1 text-base leading-relaxed muted"><span class="strong">α = 0.75</span>로 의미 특징에 더 큰 비중을 두고 두 벡터를 연결한다. 결과 노드 특징은 <span class="strong">640차원</span>이다.</p>
+    </div>
+  </div>
+  <footer class="slide-footer"><span>Equations 1–3 · Node feature construction</span><span class="slide-no">05</span></footer>
+</section>
+
+<section class="slide" data-title="시간 감쇠 동적 그래프">
+  <header class="slide-header">
+    <div>
+      <div class="eyebrow">06 · Dynamic Graph</div>
+      <h2 class="slide-title">시간 감쇠 동적 그래프</h2>
+    </div>
+    <div class="slide-kicker">Semantic similarity + Motion similarity<br>÷ Temporal distance penalty</div>
+  </header>
+  <div class="slide-body">
+    <div class="grid grid-cols-12 gap-7">
+      <div class="col-span-7 card flex h-80 flex-col justify-center p-8">
+        <div class="mini-label mb-4">Temporal-decay adjacency</div>
+        <div class="equation eq-wide p-7"><img src="src/eq4.png" alt="Equation 4 temporal decay adjacency matrix"></div>
+        <div class="mt-6 grid grid-cols-3 gap-3 text-center text-sm font-bold">
+          <div class="rounded-xl bg-blue-50 p-3 text-blue-800">CLIP cosine<br><span class="text-xs font-medium">의미 유사도</span></div>
+          <div class="rounded-xl p-3 text-teal-800" style="background:var(--teal-soft);">Flow distance<br><span class="text-xs font-medium">움직임 유사도</span></div>
+          <div class="rounded-xl p-3 text-orange-800" style="background:var(--orange-soft);">1 + γ|i−j|<br><span class="text-xs font-medium">시간 감쇠</span></div>
+        </div>
+      </div>
+      <div class="col-span-5 flex flex-col gap-4">
+        <div class="card-dark card-pad">
+          <div class="mini-label" style="color:#76dcd5;">Design intent</div>
+          <h3 class="mt-2 text-xl font-extrabold">원거리의 가짜 유사성 억제</h3>
+          <p class="mt-3 text-base leading-relaxed text-blue-100">겉모습이 우연히 비슷해도 시간상 멀리 떨어진 프레임은 같은 사건일 가능성이 낮다고 가정한다.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div class="card p-5 text-center">
+            <div class="metric">0.75</div>
+            <div class="mt-2 text-sm font-bold muted">α · semantic weight</div>
+          </div>
+          <div class="card p-5 text-center">
+            <div class="metric">0.6</div>
+            <div class="mt-2 text-sm font-bold muted">γ · time decay</div>
+          </div>
+        </div>
+        <div class="callout px-5 py-4 text-base">그래프의 간선이 고정되지 않고 영상마다 달라지는 이유다.</div>
+      </div>
+    </div>
+  </div>
+  <footer class="slide-footer"><span>Equation 4 · Dynamic adjacency</span><span class="slide-no">06</span></footer>
+</section>
+
+<section class="slide" data-title="Graph Attention 전파">
+  <header class="slide-header">
+    <div>
+      <div class="eyebrow">07 · Graph Propagation</div>
+      <h2 class="slide-title">학습 없는 Graph Attention 전파</h2>
+    </div>
+    <div class="slide-kicker">Fixed orthogonal projections<br>+ topology-constrained attention</div>
+  </header>
+  <div class="slide-body">
+    <div class="grid grid-cols-4 gap-4">
+      <div class="card p-5">
+        <div class="flex items-center gap-3"><span class="step-number">1</span><h3 class="text-base font-extrabold text-blue-950">직교 투영</h3></div>
+        <div class="equation mt-4"><img src="src/eq5.png" alt="Equation 5 fixed orthogonal matrices"></div>
+        <p class="mt-3 text-xs leading-relaxed muted">무작위 행렬을 QR 분해해 Q·K·V를 고정한다.</p>
+      </div>
+      <div class="card p-5">
+        <div class="flex items-center gap-3"><span class="step-number">2</span><h3 class="text-base font-extrabold text-blue-950">Attention</h3></div>
+        <div class="equation mt-4"><img src="src/eq6.png" alt="Equation 6 attention message"></div>
+        <p class="mt-3 text-xs leading-relaxed muted">투영된 노드 사이 유사도로 이웃 메시지를 가중한다.</p>
+      </div>
+      <div class="card p-5">
+        <div class="flex items-center gap-3"><span class="step-number">3</span><h3 class="text-base font-extrabold text-blue-950">잔차 업데이트</h3></div>
+        <div class="equation mt-4"><img src="src/eq7.png" alt="Equation 7 residual graph update"></div>
+        <p class="mt-3 text-xs leading-relaxed muted">동적 간선 E(i,j)가 허용한 이웃만 누적한다.</p>
+      </div>
+      <div class="card p-5">
+        <div class="flex items-center gap-3"><span class="step-number">4</span><h3 class="text-base font-extrabold text-blue-950">중심화</h3></div>
+        <div class="equation mt-4"><img src="src/eq8.png" alt="Equation 8 feature centering"></div>
+        <p class="mt-3 text-xs leading-relaxed muted">전체 평균을 빼 상대적인 프레임 차이를 유지한다.</p>
+      </div>
+    </div>
+    <div class="grid grid-cols-12 gap-5 mt-6">
+      <div class="col-span-8 callout p-5">같은 사건 내부의 인접 프레임은 더 비슷해지고, 사건 전환부의 특징 차이는 상대적으로 더 선명해진다.</div>
+      <div class="col-span-4 card flex items-center justify-center gap-4 p-5">
+        <div class="metric">1<small>회</small></div>
+        <div class="text-sm font-bold leading-relaxed muted">Graph Attention<br>propagation iteration</div>
+      </div>
+    </div>
+  </div>
+  <footer class="slide-footer"><span>Equations 5–8 · Training-free graph attention</span><span class="slide-no">07</span></footer>
+</section>
+
+<section class="slide" data-title="경계 신호 구성">
+  <header class="slide-header">
+    <div>
+      <div class="eyebrow">08 · Boundary Detection</div>
+      <h2 class="slide-title">복합 경계 신호 및 평활화</h2>
+    </div>
+    <div class="slide-kicker">Composite discontinuity<br>→ Savitzky–Golay smoothing</div>
+  </header>
+  <div class="slide-body">
+    <div class="grid grid-cols-12 gap-6">
+      <div class="col-span-7 card card-pad">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="mini-label">Raw boundary signal</div>
+            <h3 class="mt-1 text-xl font-extrabold text-blue-950">연속 프레임의 복합 비유사도</h3>
+          </div>
+          <span class="pill blue">Eq. 9</span>
+        </div>
+        <div class="equation eq-wide mt-5 p-7"><img src="src/eq9.png" alt="Equation 9 composite divergence metric"></div>
+        <div class="grid grid-cols-2 gap-4 mt-5">
+          <div class="rounded-xl bg-blue-50 p-4">
+            <div class="text-sm font-extrabold text-blue-900">Squared L2</div>
+            <div class="mt-1 text-xs leading-relaxed text-blue-700">갑작스러운 특징 크기 변화 증폭</div>
+          </div>
+          <div class="rounded-xl p-4" style="background:var(--orange-soft);">
+            <div class="text-sm font-extrabold text-orange-900">Cosine dissimilarity</div>
+            <div class="mt-1 text-xs leading-relaxed text-orange-700">특징 방향의 전환 검출</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-span-5 card-dark card-pad">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="mini-label" style="color:#78ddd6;">Noise filtering</div>
+            <h3 class="mt-1 text-xl font-extrabold">Savitzky–Golay</h3>
+          </div>
+          <span class="pill" style="background:rgba(255,255,255,.10);color:#fff;">w = 60</span>
+        </div>
+        <div class="equation mt-5"><img src="src/eq10.png" alt="Equation 10 Savitzky Golay smoothing"></div>
+        <p class="mt-5 text-base leading-relaxed text-blue-100">카메라 흔들림과 미세 움직임이 만든 고주파 잡음은 낮추되, 실제 사건 전환의 급격한 변화는 보존한다.</p>
+        <div class="mt-5 flex items-center gap-3 rounded-xl bg-white bg-opacity-10 p-4 text-sm text-teal-100">
+          <i class="fa-solid fa-wave-square text-lg"></i>
+          <span>30 FPS에서 60프레임은 약 2초의 국소 문맥</span>
+        </div>
+      </div>
+    </div>
+    <div class="callout orange-callout mt-5 px-5 py-4 text-base">단순 차분이 아니라, <span class="strong">의미와 움직임을 전파한 특징</span>에서 경계 신호를 계산한다.</div>
+  </div>
+  <footer class="slide-footer"><span>Equations 9–10 · Discontinuity and smoothing</span><span class="slide-no">08</span></footer>
+</section>
+
+<section class="slide" data-title="적응형 경계 판정">
+  <header class="slide-header">
+    <div>
+      <div class="eyebrow">09 · Boundary Detection</div>
+      <h2 class="slide-title">MAD 기반 적응형 경계 검출</h2>
+    </div>
+    <div class="slide-kicker">Moving mean → Signal ratio<br>→ Robust adaptive threshold</div>
+  </header>
+  <div class="slide-body">
+    <div class="grid grid-cols-4 gap-4">
+      <div class="card p-5 text-center">
+        <span class="pill blue">1 · Local mean</span>
+        <div class="equation mt-4"><img src="src/eq11.png" alt="Equation 11 moving average"></div>
+        <p class="mt-3 text-xs leading-relaxed muted">평활 신호의 국소 기준선 μᵢ 계산</p>
+      </div>
+      <div class="card p-5 text-center">
+        <span class="pill blue">2 · Ratio</span>
+        <div class="equation mt-4"><img src="src/eq12.png" alt="Equation 12 signal ratio"></div>
+        <p class="mt-3 text-xs leading-relaxed muted">현재 신호를 국소 평균으로 정규화</p>
+      </div>
+      <div class="card p-5 text-center">
+        <span class="pill blue">3 · MAD</span>
+        <div class="equation mt-4"><img src="src/eq13.png" alt="Equation 13 median absolute deviation"></div>
+        <p class="mt-3 text-xs leading-relaxed muted">극단값에 강한 변동성 추정</p>
+      </div>
+      <div class="card p-5 text-center">
+        <span class="pill blue">4 · Threshold</span>
+        <div class="equation mt-4"><img src="src/eq14.png" alt="Equation 14 adaptive threshold"></div>
+        <p class="mt-3 text-xs leading-relaxed muted">k = 3으로 적응형 임계값 M 구성</p>
+      </div>
+    </div>
+    <div class="mt-6 grid grid-cols-12 gap-5">
+      <div class="col-span-8 card-dark p-6">
+        <div class="flex items-center gap-5">
+          <div class="grid h-16 w-16 flex-none place-items-center rounded-full bg-teal-400 text-2xl text-blue-950"><i class="fa-solid fa-scissors"></i></div>
+          <div>
+            <div class="text-sm font-bold tracking-widest text-teal-300">BOUNDARY RULE</div>
+            <div class="mt-1 text-2xl font-extrabold">rᵢ &gt; M 이면 이벤트 경계 후보</div>
+            <div class="mt-2 text-sm text-blue-100">인접 후보를 병합해 과도한 분할을 줄인다.</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-span-4 callout p-5 text-base">절대 점수가 아닌 <span class="strong">주변 대비 상대적 돌출</span>을 찾는 방식이다.</div>
+    </div>
+  </div>
+  <footer class="slide-footer"><span>Equations 11–14 · Adaptive thresholding</span><span class="slide-no">09</span></footer>
+</section>
+
+<section class="slide" data-title="이벤트 단위 MLLM 추론">
+  <header class="slide-header">
+    <div>
+      <div class="eyebrow">10 · Event Scoring</div>
+      <h2 class="slide-title">이벤트 중심 이상 점수화</h2>
+    </div>
+    <div class="slide-kicker">VideoLLaMA2.1-7B-16F<br>Hierarchical prompting</div>
+  </header>
+  <div class="slide-body">
+    <div class="grid grid-cols-12 gap-7">
+      <div class="col-span-7">
+        <div class="prompt-box">
+          <div class="prompt-head">
+            <span><i class="fa-solid fa-message mr-2"></i>Event-level prompt</span>
+            <span>Frozen MLLM</span>
+          </div>
+          <div class="prompt-body">
+            <div class="font-extrabold text-blue-950">Question</div>
+            <div class="mt-1">“이 영상에 명백하거나 잠재적인 이상이 있는가?”</div>
+            <div class="mt-4 font-extrabold text-blue-950">Instruction</div>
+            <div class="mt-1">“단계적으로 판단하고, 사고 과정에 근거해 최종 이상 점수를 출력하라.”</div>
+            <div class="prompt-answer">
+              <span class="font-extrabold">Description → Score</span><br>
+              “한 남성이 총을 들고 직원에게 돈을 요구한다… 따라서 최종 점수는 0.8이다.”
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-span-5 flex flex-col justify-between">
+        <div class="card card-pad">
+          <div class="flex gap-4">
+            <div class="icon-box blue"><i class="fa-solid fa-align-left"></i></div>
+            <div><h3 class="text-lg font-extrabold text-blue-950">1. 내용 기술</h3><p class="mt-1 text-sm leading-relaxed muted">표면 행동과 잠재적 의미를 먼저 언어로 정리한다.</p></div>
+          </div>
+        </div>
+        <div class="arrow h-10"><i class="fa-solid fa-arrow-down"></i></div>
+        <div class="card card-pad">
+          <div class="flex gap-4">
+            <div class="icon-box orange"><i class="fa-solid fa-gauge-high"></i></div>
+            <div><h3 class="text-lg font-extrabold text-blue-950">2. 이상 점수</h3><p class="mt-1 text-sm leading-relaxed muted">기술한 문맥을 근거로 이벤트 점수를 산출한다.</p></div>
+          </div>
+        </div>
+        <div class="callout mt-4 px-5 py-4 text-sm">논문은 이를 자기 교정 효과로 해석한다.</div>
+      </div>
+    </div>
+  </div>
+  <footer class="slide-footer"><span>Event-centric anomaly scoring</span><span class="slide-no">10</span></footer>
+</section>
+
+<section class="slide" data-title="실험 설정">
+  <header class="slide-header">
+    <div>
+      <div class="eyebrow">11 · Experiment</div>
+      <h2 class="slide-title">실험 구성</h2>
+    </div>
+    <div class="slide-kicker">UCF-Crime · XD-Violence<br>Single NVIDIA A800 80GB</div>
+  </header>
+  <div class="slide-body">
+    <div class="grid grid-cols-2 gap-5">
+      <div class="card dataset-card accent-top">
+        <div class="flex items-center justify-between">
+          <div class="icon-box blue"><i class="fa-solid fa-video"></i></div>
+          <span class="pill blue">Metric · Frame AUC-ROC</span>
+        </div>
+        <h3>UCF-Crime</h3>
+        <p>실제 감시 카메라 기반의 긴 영상. 이상이 작고 짧게 나타나거나 저화질·잡음이 있는 상황에서 경계 검출을 평가한다.</p>
+      </div>
+      <div class="card dataset-card accent-top">
+        <div class="flex items-center justify-between">
+          <div class="icon-box orange"><i class="fa-solid fa-burst"></i></div>
+          <span class="pill orange">Metrics · AP + AUC</span>
+        </div>
+        <h3>XD-Violence</h3>
+        <p>다양한 폭력·비폭력 장면을 포함하는 영상 벤치마크. 논문은 상대적으로 선명한 영상에서도 일반성을 확인한다.</p>
+      </div>
+    </div>
+    <div class="card mt-5 p-5">
+      <div class="grid grid-cols-6 gap-4 text-center">
+        <div><div class="mini-label">Semantic</div><div class="mt-2 text-base font-extrabold text-blue-950">CLIP ViT-B/16</div></div>
+        <div><div class="mini-label">Motion</div><div class="mt-2 text-base font-extrabold text-blue-950">RAFT · 128D</div></div>
+        <div><div class="mini-label">Sampling</div><div class="mt-2 text-base font-extrabold text-blue-950">30 FPS</div></div>
+        <div><div class="mini-label">Fusion / Decay</div><div class="mt-2 text-base font-extrabold text-blue-950">α .75 / γ .6</div></div>
+        <div><div class="mini-label">Graph</div><div class="mt-2 text-base font-extrabold text-blue-950">1 iteration</div></div>
+        <div><div class="mini-label">MLLM</div><div class="mt-2 text-base font-extrabold text-blue-950">7B · 16F</div></div>
+      </div>
+    </div>
+    <div class="source-note mt-3">Training-free는 VAD 데이터로 과업별 추가 학습을 하지 않는다는 의미이며, 각 백본은 사전학습 모델이다.</div>
+  </div>
+  <footer class="slide-footer"><span>Experiment setting in Section 4.1</span><span class="slide-no">11</span></footer>
+</section>
+
+<section class="slide" data-title="UCF-Crime 결과">
+  <header class="slide-header">
+    <div>
+      <div class="eyebrow">12 · Main Result</div>
+      <h2 class="slide-title">UCF-Crime 정량 결과</h2>
+    </div>
+    <div class="slide-kicker">Event segmentation improves<br>fine-grained temporal localization</div>
+  </header>
+  <div class="slide-body">
+    <div class="grid grid-cols-12 gap-7">
+      <div class="col-span-7">
+        <div class="figure-frame figure-tall p-3">
+          <img src="src/table1.png" alt="UCF-Crime benchmark results">
+        </div>
+        <div class="caption">Table 1. Frame-level AUC on UCF-Crime</div>
+      </div>
+      <div class="col-span-5 flex flex-col gap-4">
+        <div class="result-highlight">
+          <div class="text-sm font-bold tracking-widest text-blue-200">EVENTVAD · AUC</div>
+          <div class="metric mt-3">82.03<small>%</small></div>
+          <div class="delta"><i class="fa-solid fa-arrow-up mr-2"></i>+3.70%p vs. LAVAD</div>
+        </div>
+        <div class="card card-pad">
+          <ul class="list-clean small-list">
+            <li>Training-free 방법 중 가장 높은 AUC</li>
+            <li>표에 제시된 one-class·unsupervised 방법보다 우수</li>
+            <li>VideoLLaMA2 기반 7B 모델로 달성</li>
+          </ul>
+        </div>
+        <div class="callout orange-callout px-5 py-4 text-sm">주의: 표에 제시된 weakly supervised 최저값 82.44보다 0.41%p 낮다.</div>
+      </div>
+    </div>
+  </div>
+  <footer class="slide-footer"><span>Source: Table 1 in EventVAD</span><span class="slide-no">12</span></footer>
+</section>
+
+<section class="slide" data-title="XD-Violence 결과">
+  <header class="slide-header">
+    <div>
+      <div class="eyebrow">13 · Main Result</div>
+      <h2 class="slide-title">XD-Violence 정량 결과</h2>
+    </div>
+    <div class="slide-kicker">Clearer videos, diverse events<br>and long temporal context</div>
+  </header>
+  <div class="slide-body">
+    <div class="grid grid-cols-12 gap-7">
+      <div class="col-span-7">
+        <div class="figure-frame figure-tall p-3">
+          <img src="src/table2.png" alt="XD-Violence benchmark results">
+        </div>
+        <div class="caption">Table 2. AP and AUC on XD-Violence</div>
+      </div>
+      <div class="col-span-5">
+        <div class="grid grid-cols-2 gap-4">
+          <div class="result-highlight min-w-0">
+            <div class="text-xs font-bold tracking-widest text-blue-200">AP</div>
+            <div class="metric mt-3 text-4xl">64.04<small>%</small></div>
+            <div class="delta text-sm">+4.02%p</div>
+          </div>
+          <div class="result-highlight min-w-0" style="background:linear-gradient(145deg,#0e4d50,#16837d);">
+            <div class="text-xs font-bold tracking-widest text-teal-100">AUC</div>
+            <div class="metric mt-3 text-4xl">87.51<small>%</small></div>
+            <div class="delta text-sm text-teal-100">+4.62%p</div>
+          </div>
+        </div>
+        <div class="card card-pad mt-4">
+          <h3 class="text-lg font-extrabold text-blue-950">왜 개선됐는가?</h3>
+          <ul class="list-clean small-list mt-2">
+            <li>긴 영상을 응집된 짧은 사건으로 분할</li>
+            <li>작은 이상 구간이 전체 문맥에 묻히는 현상 완화</li>
+            <li>복잡한 다단계 캡션 파이프라인 없이 계층적 프롬프트 사용</li>
+          </ul>
+        </div>
+        <div class="source-note mt-3">증가폭은 표의 LAVAD 대비 절대 퍼센트포인트 차이로 계산.</div>
+      </div>
+    </div>
+  </div>
+  <footer class="slide-footer"><span>Source: Table 2 in EventVAD</span><span class="slide-no">13</span></footer>
+</section>
+
+<section class="slide" data-title="Graph Attention 시각화">
+  <header class="slide-header">
+    <div>
+      <div class="eyebrow">14 · Mechanism</div>
+      <h2 class="slide-title">Graph Attention 전파 효과</h2>
+    </div>
+    <div class="slide-kicker">Before: diffuse correlation<br>After: local temporal coherence</div>
+  </header>
+  <div class="slide-body">
+    <div class="grid grid-cols-12 gap-7">
+      <div class="col-span-7">
+        <div class="figure-frame figure-tall p-3">
+          <img src="src/fig3.png" alt="Graph attention propagation before and after heatmaps">
+        </div>
+        <div class="caption">Figure 3. Inter-frame relation before and after graph propagation</div>
+      </div>
+      <div class="col-span-5 flex flex-col gap-4">
+        <div class="card card-pad">
+          <div class="flex items-center gap-3"><span class="pill orange">Abnormal</span><span class="text-base font-extrabold text-blue-950">경계 부근의 단절이 남는다</span></div>
+          <p class="mt-3 text-sm leading-relaxed muted">전파 후 인접 프레임 연결이 강화되지만, 약 965–975 프레임 부근에는 낮은 연결 가중치가 나타나 실제 전환 경계와 대응한다.</p>
+        </div>
+        <div class="card card-pad">
+          <div class="flex items-center gap-3"><span class="pill">Normal</span><span class="text-base font-extrabold text-blue-950">균일한 국소 연결</span></div>
+          <p class="mt-3 text-sm leading-relaxed muted">정상 구간은 전파 후 대각선 주변이 비교적 균일해져 시간적 일관성을 보여준다.</p>
+        </div>
+        <div class="callout px-5 py-4 text-sm">그래프 전파는 분류기라기보다 <span class="strong">경계 대비 증폭기</span>로 작동한다.</div>
+      </div>
+    </div>
+  </div>
+  <footer class="slide-footer"><span>Source: Figure 3 in EventVAD</span><span class="slide-no">14</span></footer>
+</section>
+
+<section class="slide" data-title="통계 경계 시각화">
+  <header class="slide-header">
+    <div>
+      <div class="eyebrow">15 · Mechanism</div>
+      <h2 class="slide-title">통계적 경계 검출 결과</h2>
+    </div>
+    <div class="slide-kicker">Raw → Smoothed → Ratio<br>→ Adaptive boundary</div>
+  </header>
+  <div class="slide-body">
+    <div class="grid grid-cols-12 gap-7">
+      <div class="col-span-8">
+        <div class="figure-frame figure-tall p-3">
+          <img src="src/fig4.png" alt="Abnormal and normal statistical boundary detection plots">
+        </div>
+        <div class="caption">Figure 4. Statistical boundary detection for abnormal and normal samples</div>
+      </div>
+      <div class="col-span-4">
+        <div class="card p-5">
+          <div class="grid grid-cols-1 gap-3">
+            <div class="legend-chip"><span class="legend-line" style="background:#b9dfe8;"></span>Raw combined score</div>
+            <div class="legend-chip"><span class="legend-line" style="background:#47a96f;"></span>Smoothed signal</div>
+            <div class="legend-chip"><span class="legend-line" style="background:#e24c52;"></span>Signal ratio</div>
+            <div class="legend-chip"><span class="legend-line" style="background:#232a35;"></span>Adaptive threshold</div>
+            <div class="legend-chip"><span class="legend-line" style="background:#8c2a93;"></span>Detected boundary</div>
+          </div>
+        </div>
+        <div class="card card-pad mt-4">
+          <h3 class="text-base font-extrabold text-blue-950">해석</h3>
+          <p class="mt-2 text-sm leading-relaxed muted">위의 이상 샘플은 여러 개의 뚜렷한 경계가 나타나고, 아래의 정상 샘플은 같은 기준에서 경계가 거의 검출되지 않는다.</p>
+        </div>
+        <div class="source-note mt-3">논문 본문은 시각화의 score threshold를 2로 언급하며, 방법 절의 MAD 계수 k=3과 구분해 읽을 필요가 있다.</div>
+      </div>
+    </div>
+  </div>
+  <footer class="slide-footer"><span>Source: Figure 4 in EventVAD</span><span class="slide-no">15</span></footer>
+</section>
+
+<section class="slide" data-title="UCF-Crime 정성 결과">
+  <header class="slide-header">
+    <div>
+      <div class="eyebrow">16 · Qualitative Result · UCF-Crime</div>
+      <h2 class="slide-title">UCF-Crime 정성 분석</h2>
+    </div>
+    <div class="slide-kicker">Figure 5 상단을 분리 확대<br>Abnormal vs. Normal</div>
+  </header>
+  <div class="slide-body">
+    <div class="figure-row-crop">
+      <img src="src/fig5.png" alt="UCF-Crime qualitative abnormal and normal cases">
+    </div>
+    <div class="caption">Figure 5 (top row). UCF-Crime cases where LAVAD failed</div>
+    <div class="grid grid-cols-3 gap-4 mt-5">
+      <div class="card px-5 py-4 text-sm leading-relaxed"><span class="strong">이상 샘플:</span> 2,500프레임 이상의 영상에서 화면 한쪽의 강도 사건을 이벤트 2–3의 점수 상승으로 포착한다.</div>
+      <div class="card px-5 py-4 text-sm leading-relaxed"><span class="strong">정상 샘플:</span> 사람이 오가고 영상이 흐려도 식당 장면의 사건 일관성이 유지되어 점수가 낮다.</div>
+      <div class="callout orange-callout px-5 py-4 text-sm"><span class="strong">남은 한계:</span> 이상의 핵심 구간은 찾지만 시작·종료 경계는 ground truth와 정확히 맞지 않는다.</div>
+    </div>
+  </div>
+  <footer class="slide-footer"><span>Source: Figure 5 (a,b) in EventVAD</span><span class="slide-no">18</span></footer>
+</section>
+
+<section class="slide" data-title="XD-Violence 정성 결과">
+  <header class="slide-header">
+    <div>
+      <div class="eyebrow">17 · Qualitative Result · XD-Violence</div>
+      <h2 class="slide-title">XD-Violence 정성 분석</h2>
+    </div>
+    <div class="slide-kicker">Figure 5 하단을 분리 확대<br>Abnormal vs. Normal</div>
+  </header>
+  <div class="slide-body">
+    <div class="figure-row-crop bottom-row">
+      <img src="src/fig5.png" alt="XD-Violence qualitative abnormal and normal cases">
+    </div>
+    <div class="caption">Figure 5 (bottom row). XD-Violence cases where LAVAD failed</div>
+    <div class="grid grid-cols-3 gap-4 mt-5">
+      <div class="card px-5 py-4 text-sm leading-relaxed"><span class="strong">이상 샘플:</span> 구조물 폭파 과정은 장면과 행동이 변하면서 네 이벤트로 나뉘고 높은 점수가 유지된다.</div>
+      <div class="card px-5 py-4 text-sm leading-relaxed"><span class="strong">정상 샘플:</span> 경찰과 운전자의 긴 상호작용은 내용이 이어지는 하나의 정상 이벤트로 처리된다.</div>
+      <div class="callout px-5 py-4 text-sm"><span class="strong">핵심:</span> 사건 길이를 고정하지 않고 영상의 변화에 맞춰 MLLM 입력 길이를 조절한다.</div>
+    </div>
+  </div>
+  <footer class="slide-footer"><span>Source: Figure 5 (c,d) in EventVAD</span><span class="slide-no">19</span></footer>
+</section>
+
+<section class="slide" data-title="Ablation">
+  <header class="slide-header">
+    <div>
+      <div class="eyebrow">18 · Ablation</div>
+      <h2 class="slide-title">구성요소 및 하이퍼파라미터 분석</h2>
+    </div>
+    <div class="slide-kicker">Scale · Hyperparameters · Modules</div>
+  </header>
+  <div class="slide-body">
+    <div class="grid grid-cols-3 gap-5">
+      <div class="card p-4">
+        <div class="flex items-center justify-between px-2">
+          <div><div class="mini-label">Model scale</div><div class="mt-1 text-base font-extrabold text-blue-950">7B EventVAD &gt; 13B LAVAD</div></div>
+          <span class="pill blue">82.03</span>
+        </div>
+        <div class="figure-frame mt-3 h-40 border-0 shadow-none"><img src="src/table3.png" alt="Model scaling ablation"></div>
+      </div>
+      <div class="card p-4">
+        <div class="flex items-center justify-between px-2">
+          <div><div class="mini-label">Hyperparameters</div><div class="mt-1 text-base font-extrabold text-blue-950">α=.75 · γ=.6</div></div>
+          <span class="pill">Best</span>
+        </div>
+        <div class="figure-frame mt-3 h-40 border-0 shadow-none"><img src="src/table4.png" alt="Alpha gamma hyperparameter ablation"></div>
+      </div>
+      <div class="card p-4">
+        <div class="flex items-center justify-between px-2">
+          <div><div class="mini-label">Key modules</div><div class="mt-1 text-base font-extrabold text-blue-950">All modules · +8.10</div></div>
+          <span class="pill orange">GANP</span>
+        </div>
+        <div class="figure-frame mt-3 h-40 border-0 shadow-none"><img src="src/table5.png" alt="Module ablation for RAFT GANP and thinking"></div>
+      </div>
+    </div>
+    <div class="grid grid-cols-3 gap-5 mt-5">
+      <div class="callout px-4 py-3 text-sm">동일 7B에서도 EventVAD가 LAVAD보다 크게 높다.</div>
+      <div class="callout px-4 py-3 text-sm">너무 큰 α·γ는 조각화를 일으켜 성능을 낮춘다.</div>
+      <div class="callout px-4 py-3 text-sm">단독 기여는 GANP +3.88%p가 가장 크다.</div>
+    </div>
+  </div>
+  <footer class="slide-footer"><span>Sources: Tables 3–5 in EventVAD</span><span class="slide-no">17</span></footer>
+</section>
+
+<section class="slide" data-title="결론과 비판적 검토">
+  <header class="slide-header">
+    <div>
+      <div class="eyebrow">19 · Takeaway</div>
+      <h2 class="slide-title">결론 및 한계</h2>
+    </div>
+    <div class="slide-kicker">What works · What remains</div>
+  </header>
+  <div class="slide-body">
+    <div class="grid grid-cols-2 gap-5">
+      <div class="card crit-card accent-top">
+        <h3><i class="fa-solid fa-check mr-2 teal"></i>강점 · Event granularity</h3>
+        <p>의미·움직임·시간 감쇠를 결합해 긴 영상을 MLLM이 이해하기 쉬운 이벤트 단위로 바꾼다.</p>
+      </div>
+      <div class="card crit-card accent-top">
+        <h3><i class="fa-solid fa-chart-line mr-2 teal"></i>근거 · Training-free SOTA</h3>
+        <p>두 데이터셋의 training-free 비교에서 최고 성능을 보이며 7B 백본으로 13B LAVAD를 앞선다.</p>
+      </div>
+      <div class="card crit-card">
+        <h3><i class="fa-solid fa-triangle-exclamation mr-2 orange"></i>주의 · 효율성 근거</h3>
+        <p>A800 80GB에서 평가했지만 실제 지연시간·FLOPs·VRAM 비교가 없어 배치 효율 주장은 추가 검증이 필요하다.</p>
+      </div>
+      <div class="card crit-card">
+        <h3><i class="fa-solid fa-magnifying-glass mr-2 orange"></i>주의 · 주장과 재현성</h3>
+        <p>표는 weakly supervised 우위를 지지하지 않으며, 고정 무작위 직교 투영의 시드·분산 보고도 부족하다.</p>
+      </div>
+    </div>
+    <div class="card-dark mt-5 flex items-center justify-between px-8 py-5">
+      <div>
+        <div class="text-sm font-bold tracking-widest text-teal-300">FINAL MESSAGE</div>
+        <div class="mt-1 text-2xl font-extrabold">더 큰 모델보다, 먼저 올바른 시간 단위를 만들어라.</div>
+      </div>
+      <div class="text-right">
+        <div class="text-4xl font-extrabold text-teal-300">Q&amp;A</div>
+        <div class="mt-1 text-sm text-blue-100">감사합니다.</div>
+      </div>
+    </div>
+  </div>
+  <footer class="slide-footer"><span>EventVAD Seminar · 2026.07.29</span><span class="slide-no">18</span></footer>
+</section>
+</div>
+</main>
+
+<div id="controls" aria-label="슬라이드 이동">
+  <button id="prev" type="button" aria-label="이전 슬라이드"><i class="fa-solid fa-chevron-left"></i></button>
+  <span id="slide-counter">1 / 21</span>
+  <button id="next" type="button" aria-label="다음 슬라이드"><i class="fa-solid fa-chevron-right"></i></button>
+</div>
+<div id="progress-track"><div id="progress-bar"></div></div>
+
+<script>
+const slides = Array.from(document.querySelectorAll(".slide"));
+const counter = document.getElementById("slide-counter");
+const progress = document.getElementById("progress-bar");
+let current = 0;
+slides.forEach((slide, index) => {
+  const number = slide.querySelector(".slide-no");
+  if (number) number.textContent = String(index + 1).padStart(2, "0");
+});
+
+function showSlide(index) {
+  current = Math.max(0, Math.min(index, slides.length - 1));
+  slides.forEach((slide, i) => slide.classList.toggle("active", i === current));
+  counter.textContent = `${current + 1} / ${slides.length}`;
+  progress.style.width = `${((current + 1) / slides.length) * 100}%`;
+  document.title = `${current + 1}. ${slides[current].dataset.title} — EventVAD`;
+}
+
+function fitDeck() {
+  const availableWidth = window.innerWidth;
+  const availableHeight = window.innerHeight;
+  const scale = Math.min(availableWidth / 1280, availableHeight / 720, 1);
+  document.documentElement.style.setProperty("--deck-scale", scale.toFixed(4));
+}
+
+document.getElementById("prev").addEventListener("click", () => showSlide(current - 1));
+document.getElementById("next").addEventListener("click", () => showSlide(current + 1));
+document.addEventListener("keydown", event => {
+  if (["ArrowRight", "PageDown", " ", "Enter"].includes(event.key)) {
+    event.preventDefault();
+    showSlide(current + 1);
+  }
+  if (["ArrowLeft", "PageUp", "Backspace"].includes(event.key)) {
+    event.preventDefault();
+    showSlide(current - 1);
+  }
+  if (event.key === "Home") showSlide(0);
+  if (event.key === "End") showSlide(slides.length - 1);
+  if (event.key.toLowerCase() === "f") {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+    else document.exitFullscreen();
+  }
+});
+window.addEventListener("resize", fitDeck);
+fitDeck();
+const requestedSlide = Number(new URLSearchParams(window.location.search).get("slide"));
+showSlide(Number.isInteger(requestedSlide) && requestedSlide > 0 ? requestedSlide - 1 : 0);
+</script>
+</body>
+</html>
